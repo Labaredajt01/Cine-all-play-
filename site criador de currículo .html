@@ -1,0 +1,248 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de Currículo Profissional</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:#ececec;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+h1{
+    margin-top:20px;
+    text-align:center;
+}
+
+.container{
+    display:flex;
+    flex-wrap:wrap;
+    gap:20px;
+    margin:20px;
+    justify-content:center;
+    width:100%;
+    max-width:1200px;
+}
+
+.form{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    width:350px;
+    max-width:95%;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+.form input, .form textarea{
+    width:100%;
+    margin-bottom:10px;
+    padding:10px;
+    border-radius:5px;
+    border:1px solid #ccc;
+    font-size:14px;
+}
+
+.form button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:5px;
+    background:#007bff;
+    color:white;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.curriculo{
+    background:white;
+    width:800px;
+    max-width:95%;
+    padding:30px;
+    border-radius:10px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+    position:relative;
+}
+
+.foto{
+    position:absolute;
+    top:30px;
+    right:30px;
+    width:120px;
+    height:120px;
+    border-radius:10px;
+    object-fit:cover;
+    border:2px solid #ccc;
+}
+
+.section{
+    margin-top:15px;
+}
+
+.download-buttons{
+    margin-top:20px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    justify-content:center;
+}
+
+.download-buttons button{
+    padding:12px 20px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    color:white;
+    font-size:15px;
+}
+
+.pdf-btn{ background:#28a745; }
+.png-btn{ background:#dc3545; }
+
+/* 🔥 RESPONSIVO AUTOMÁTICO */
+@media (max-width: 768px){
+
+    .container{
+        flex-direction:column;
+        align-items:center;
+    }
+
+    .curriculo{
+        width:95%;
+        padding:20px;
+    }
+
+    .foto{
+        position:static;
+        display:block;
+        margin:0 auto 15px auto;
+    }
+
+    h2{
+        text-align:center;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h1>Gerador de Currículo Profissional</h1>
+
+<div class="container">
+
+<div class="form">
+<input type="text" id="nome" placeholder="Nome Completo">
+<input type="text" id="estadoCivil" placeholder="Estado Civil">
+<input type="text" id="telefone" placeholder="Telefone">
+<input type="email" id="email" placeholder="E-mail">
+<input type="text" id="endereco" placeholder="Endereço Completo">
+<textarea id="resumo" placeholder="Resumo profissional"></textarea>
+<textarea id="experiencia" placeholder="Experiência profissional"></textarea>
+<textarea id="formacao" placeholder="Formação acadêmica"></textarea>
+<textarea id="cursos" placeholder="Cursos complementares"></textarea>
+<input type="file" id="fotoInput" accept="image/*">
+
+<button onclick="gerarCurriculo()">Gerar Currículo</button>
+</div>
+
+<div>
+<div class="curriculo" id="curriculo">
+<img id="previewFoto" class="foto" style="display:none;">
+
+<h2 id="previewNome">Seu Nome</h2>
+<p id="previewDados"></p>
+
+<div class="section">
+<strong>Resumo Profissional</strong>
+<p id="previewResumo"></p>
+</div>
+
+<div class="section">
+<strong>Experiência Profissional</strong>
+<p id="previewExperiencia"></p>
+</div>
+
+<div class="section">
+<strong>Formação Acadêmica</strong>
+<p id="previewFormacao"></p>
+</div>
+
+<div class="section">
+<strong>Cursos Complementares</strong>
+<p id="previewCursos"></p>
+</div>
+
+</div>
+
+<div class="download-buttons">
+<button class="pdf-btn" onclick="baixarPDF()">Baixar PDF</button>
+<button class="png-btn" onclick="baixarPNG()">Baixar PNG</button>
+</div>
+
+</div>
+
+</div>
+
+<script>
+function gerarCurriculo(){
+    document.getElementById("previewNome").innerText = document.getElementById("nome").value;
+
+    document.getElementById("previewDados").innerText =
+        "Estado Civil: " + document.getElementById("estadoCivil").value +
+        " | Telefone: " + document.getElementById("telefone").value +
+        " | E-mail: " + document.getElementById("email").value +
+        " | Endereço: " + document.getElementById("endereco").value;
+
+    document.getElementById("previewResumo").innerText = document.getElementById("resumo").value;
+    document.getElementById("previewExperiencia").innerText = document.getElementById("experiencia").value;
+    document.getElementById("previewFormacao").innerText = document.getElementById("formacao").value;
+    document.getElementById("previewCursos").innerText = document.getElementById("cursos").value;
+
+    let fotoInput = document.getElementById("fotoInput");
+    let previewFoto = document.getElementById("previewFoto");
+
+    if(fotoInput.files && fotoInput.files[0]){
+        let reader = new FileReader();
+        reader.onload = function(e){
+            previewFoto.src = e.target.result;
+            previewFoto.style.display = "block";
+        }
+        reader.readAsDataURL(fotoInput.files[0]);
+    }
+}
+
+async function baixarPNG(){
+    const curriculo = document.getElementById("curriculo");
+    const canvas = await html2canvas(curriculo);
+    const link = document.createElement("a");
+    link.download = "curriculo.png";
+    link.href = canvas.toDataURL();
+    link.click();
+}
+
+async function baixarPDF(){
+    const { jsPDF } = window.jspdf;
+    const curriculo = document.getElementById("curriculo");
+    const canvas = await html2canvas(curriculo);
+    const imgData = canvas.toDataURL("image/png");
+
+    const pdf = new jsPDF("p", "mm", "a4");
+    const largura = 190;
+    const altura = canvas.height * largura / canvas.width;
+
+    pdf.addImage(imgData, "PNG", 10, 10, largura, altura);
+    pdf.save("curriculo.pdf");
+}
+</script>
+
+</body>
+</html>
